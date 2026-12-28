@@ -13,6 +13,7 @@ from pathlib import Path
 import nibabel as nib
 import numpy as np
 
+from voxtrust.pictures import MARK
 from voxtrust.report import Report, Status
 
 # Provisional limits for short-axis cine cardiac MRI. Replace with ranges measured on the training
@@ -124,6 +125,9 @@ def _check_header(header: nib.Nifti1Header, report: Report, units_mm: bool) -> N
     if not np.allclose(np.linalg.norm(linear, axis=0), spacing, atol=AFFINE_TOLERANCE_MM):
         report.refuse("spacing_conflict", "Affine and header voxel spacing disagree")
         return
+
+    if header["descrip"].item().startswith(MARK.encode()):
+        report.review("from_pictures", "Built from pictures; pixel size and slice gap are as typed")
 
     units = header.get_xyzt_units()[0]
     if units not in ("mm", "unknown"):

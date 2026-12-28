@@ -142,3 +142,10 @@ form .primary { margin-top: 4px; }
 .check input { width: 16px; height: 16px; accent-color: #fff; }
 .model span { padding: 10px 0; color: #fff; font-size: 14px; }
 .upload .hint { margin-top: 8px; }
+.slices { list-style: none; padding: 0; border-top: 1px solid var(--line); font-size: 14px; }
+.slices li { display: flex; align-items: center; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.slices img { width: 56px; height: 56px; object-fit: contain; border: 1px solid var(--line); }
+.slices .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.slices button { padding: 5px 10px; border: 1px solid var(--line); background: #000; font-size: 13px; cursor: pointer; }
+.slices button:disabled { opacity: 0.35; cursor: default; }
+.buttons { display: flex; gap: 12px; }

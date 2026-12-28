@@ -6,6 +6,8 @@ hold a patient name, is never sent) and deleted once it has been processed.
 
 from __future__ import annotations
 
+import base64
+import binascii
 import json
 import re
 import secrets
@@ -20,17 +22,27 @@ from pydantic import BaseModel, Field
 
 from voxtrust.dicom import DicomError, convert
 from voxtrust.loader import read_raw_header
+from voxtrust.pictures import MAX_SLICES, PictureError, stack
 from voxtrust.pipeline import Segmenter, is_refused, run_case
 from voxtrust.report import Report
 from voxtrust.segment import segment
 
 UPLOAD_ID = re.compile(r"upload-\d{8}-\d{6}-[0-9a-f]{4}")
 MAX_BYTES = 500 * 1024 * 1024
+MAX_PICTURE_CHARS = 7 * 1024 * 1024  # a 5 MB picture as base64
 
 
 class RunRequest(BaseModel):
     frame: int | None = Field(default=None, ge=0)
     units_mm: bool = False
+
+
+class Pictures(BaseModel):
+    """Base64 pictures in slice order. JSON, so another website cannot post them here."""
+
+    images: list[str] = Field(max_length=MAX_SLICES)
+    pixel_mm: float = Field(ge=0.1, le=5)
+    gap_mm: float = Field(ge=1, le=30)
 
 
 def add_upload_routes(
@@ -57,10 +69,28 @@ def add_upload_routes(
                     return path
         raise HTTPException(404, "No such upload. Choose the file again.")
 
+    def new_id() -> str:
+        return f"upload-{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"
+
+    def describe(upload_id: str, path: Path) -> dict:
+        report = Report()
+        header = read_raw_header(path, report)
+        if header is None:
+            path.unlink()
+            raise HTTPException(400, "This is not a NIfTI file (.nii or .nii.gz)")
+        ndim = int(header["dim"][0])
+        return {
+            "id": upload_id,
+            "dimensions": ndim,
+            "slices": int(header["dim"][3]),
+            "frames": int(header["dim"][4]) if ndim == 4 else None,
+            "units_recorded": header.get_xyzt_units()[0] != "unknown",
+        }
+
     @app.post("/api/uploads")
     async def upload(request: Request) -> dict:
         require(request, "application/octet-stream")
-        upload_id = f"upload-{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"
+        upload_id = new_id()
         folder.mkdir(parents=True, exist_ok=True)
         part = folder / f"{upload_id}.part"
         size, start = 0, b""
@@ -84,19 +114,22 @@ def add_upload_routes(
         finally:
             part.unlink(missing_ok=True)
 
-        report = Report()
-        header = read_raw_header(path, report)
-        if header is None:
-            path.unlink()
-            raise HTTPException(400, "This is not a NIfTI file (.nii or .nii.gz)")
-        ndim = int(header["dim"][0])
-        return {
-            "id": upload_id,
-            "dimensions": ndim,
-            "slices": int(header["dim"][3]),
-            "frames": int(header["dim"][4]) if ndim == 4 else None,
-            "units_recorded": header.get_xyzt_units()[0] != "unknown",
-        }
+        return describe(upload_id, path)
+
+    @app.post("/api/pictures")
+    def pictures(body: Pictures, request: Request) -> dict:
+        require(request, "application/json")
+        if any(len(image) > MAX_PICTURE_CHARS for image in body.images):
+            raise HTTPException(413, "Each picture must be under 5 MB")
+        upload_id = new_id()
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"{upload_id}.nii.gz"
+        try:
+            content = [base64.b64decode(image, validate=True) for image in body.images]
+            stack(content, body.pixel_mm, body.gap_mm, path)
+        except (binascii.Error, PictureError) as error:
+            raise HTTPException(400, str(error)) from None
+        return describe(upload_id, path)
 
     @app.delete("/api/uploads/{upload_id}")
     def discard(upload_id: str) -> dict:

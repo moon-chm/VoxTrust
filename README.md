@@ -52,6 +52,9 @@ Exact versions: `requirements.lock.txt`.
 
 Or open the app and use **Upload** to drop in a NIfTI file or a zip of short-axis cine DICOM files; it is processed with the public demo model.
 
+PNG or JPG slices can also be uploaded for a rough preview: you type the pixel size and slice gap,
+and the result is always marked for review.
+
 Every run ends as `accept`, `review` or `refuse`. `accept` means no check fired, not that the result
 is correct. Add `--units mm` only for files you know are in millimetres, such as M&Ms.
 

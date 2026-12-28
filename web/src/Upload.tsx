@@ -1,5 +1,6 @@
 import { type DragEvent, useRef, useState } from 'react'
 import { type RunResult, type UploadInfo, discardUpload, runUpload, uploadScan } from './api'
+import { PictureStack, isPicture } from './PictureStack'
 
 interface Chosen {
   name: string
@@ -18,12 +19,24 @@ export function Upload() {
   const [error, setError] = useState('')
   const [over, setOver] = useState(false)
   const picker = useRef<HTMLInputElement>(null)
+  const [pictures, setPictures] = useState<File[]>([])
 
-  async function choose(file: File | undefined) {
-    if (!file || step === 'reading') return
+  async function choose(files: FileList | null) {
+    const list = Array.from(files ?? [])
+    if (!list.length || step === 'reading') return
     setError('')
+    if (list.every(isPicture)) {
+      // File names usually carry the slice number: "slice2" before "slice10".
+      setPictures(list.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })))
+      return
+    }
+    if (list.length > 1) {
+      setError('Choose one scan file, or only PNG and JPG pictures.')
+      return
+    }
+    const file = list[0]
     if (!/\.(nii|nii\.gz|zip)$/i.test(file.name)) {
-      setError('Choose a .nii or .nii.gz file, or a .zip of DICOM files.')
+      setError('Choose a .nii or .nii.gz file, a .zip of DICOM files, or PNG and JPG pictures.')
       return
     }
     setStep('reading')
@@ -70,7 +83,11 @@ export function Upload() {
   const drop = (event: DragEvent) => {
     event.preventDefault()
     setOver(false)
-    if (step === 'idle') void choose(event.dataTransfer.files[0])
+    if (step === 'idle') void choose(event.dataTransfer.files)
+  }
+
+  if (pictures.length) {
+    return <PictureStack files={pictures} onChange={setPictures} />
   }
 
   const info = chosen?.info
@@ -106,21 +123,22 @@ export function Upload() {
             }}
           >
             <strong>{step === 'reading' ? 'Reading the file' : 'Drop a scan here'}</strong>
-            <span>NIfTI (.nii, .nii.gz) or a .zip of DICOM files</span>
+            <span>NIfTI (.nii, .nii.gz), a .zip of DICOM files, or PNG and JPG slices</span>
             <button
               className="action quiet"
               disabled={step === 'reading'}
               onClick={() => picker.current?.click()}
             >
-              Choose file
+              Choose files
             </button>
             <input
               ref={picker}
               type="file"
-              accept=".nii,.gz,.zip"
+              accept=".nii,.gz,.zip,.png,.jpg,.jpeg"
+              multiple
               hidden
               onChange={(event) => {
-                void choose(event.target.files?.[0])
+                void choose(event.target.files)
                 event.target.value = ''
               }}
             />
@@ -132,7 +150,7 @@ export function Upload() {
             </div>
             <div>
               <dt>Does not work with</dt>
-              <dd>JPG, PNG, other views, other organs</dd>
+              <dd>Other views, other organs</dd>
             </div>
             <div>
               <dt>Before uploading</dt>

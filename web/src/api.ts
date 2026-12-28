@@ -129,3 +129,22 @@ export const runUpload = (id: string, frame: number | null, unitsMm: boolean) =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ frame, units_mm: unitsMm }),
   })
+
+const toBase64 = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve((reader.result as string).split(',')[1])
+    reader.onerror = () => reject(new Error(`Cannot read ${file.name}`))
+    reader.readAsDataURL(file)
+  })
+
+export const uploadPictures = async (files: File[], pixelMm: number, gapMm: number) =>
+  send<UploadInfo>('/api/pictures', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      images: await Promise.all(files.map(toBase64)),
+      pixel_mm: pixelMm,
+      gap_mm: gapMm,
+    }),
+  })

@@ -31,6 +31,7 @@ scan (.nii/.nii.gz)
 | `report.py` | Accept, review, refuse |
 | `loader.py` | Load and check a scan |
 | `dicom.py` | Zipped DICOM to NIfTI, without patient fields |
+| `pictures.py` | PNG or JPG slices with typed sizes, preview only |
 | `reconstruct.py` | Labels, volumes, meshes |
 | `segment.py` | Demo model and our trained models |
 | `ensemble.py`, `uncertainty.py` | Majority vote, disagreement, error detection scores |
@@ -73,6 +74,7 @@ Listens on 127.0.0.1 only and rejects other host names.
 | `GET /api/cases/{id}/files/{name}` | Image, outline, disagreement or mesh, from a fixed list |
 | `POST /api/uploads` | Stores a scan (up to 500 MB) and returns its size |
 | `POST /api/uploads/{id}/run` | Runs the scan with the demo model, then deletes the upload |
+| `POST /api/pictures` | Stacks 4 to 40 pictures with typed pixel size and slice gap |
 | `DELETE /api/uploads/{id}` | Discards an upload |
 | `GET /api/results` | Data for the Results page |
 | `POST /api/ask` | Assistant answer; JSON only, question up to 500 characters |
