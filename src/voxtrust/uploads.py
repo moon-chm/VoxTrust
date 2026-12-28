@@ -15,8 +15,10 @@ from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
+from voxtrust.dicom import DicomError, convert
 from voxtrust.loader import read_raw_header
 from voxtrust.pipeline import Segmenter, is_refused, run_case
 from voxtrust.report import Report
@@ -68,10 +70,17 @@ def add_upload_routes(
                     size += len(chunk)
                     if size > max_bytes:
                         raise HTTPException(413, f"File is over {max_bytes // 2**20} MB")
-                    start = start or chunk[:2]
+                    start = (start + chunk)[:2] if len(start) < 2 else start
                     stream.write(chunk)
-            suffix = ".nii.gz" if start == b"\x1f\x8b" else ".nii"
-            path = part.replace(folder / f"{upload_id}{suffix}")
+            if start == b"PK":  # a zip of DICOM files
+                path = folder / f"{upload_id}.nii.gz"
+                try:
+                    await run_in_threadpool(convert, part, path)
+                except DicomError as error:
+                    raise HTTPException(400, str(error)) from None
+            else:
+                suffix = ".nii.gz" if start == b"\x1f\x8b" else ".nii"
+                path = part.replace(folder / f"{upload_id}{suffix}")
         finally:
             part.unlink(missing_ok=True)
 

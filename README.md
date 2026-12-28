@@ -50,7 +50,7 @@ Exact versions: `requirements.lock.txt`.
 .venv\Scripts\voxtrust serve --port 8137          # http://127.0.0.1:8137
 ```
 
-Or open the app and use **Upload** to drop in a scan; it is processed with the public demo model.
+Or open the app and use **Upload** to drop in a NIfTI file or a zip of short-axis cine DICOM files; it is processed with the public demo model.
 
 Every run ends as `accept`, `review` or `refuse`. `accept` means no check fired, not that the result
 is correct. Add `--units mm` only for files you know are in millimetres, such as M&Ms.
@@ -118,7 +118,7 @@ for the wrong thing.
 
 ## Limits
 
-- Research only. Heart short-axis cine MRI, NIfTI files.
+- Research only. Heart short-axis cine MRI. NIfTI files, or zipped DICOM through Upload.
 - Modality, body part and consistently written left-right flips are not checked.
 - A scan that passes every check can still be outlined badly.
 - Damage is simulated and not matched to real artifacts.

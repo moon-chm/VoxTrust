@@ -30,6 +30,7 @@ scan (.nii/.nii.gz)
 | `cli.py` | Commands |
 | `report.py` | Accept, review, refuse |
 | `loader.py` | Load and check a scan |
+| `dicom.py` | Zipped DICOM to NIfTI, without patient fields |
 | `reconstruct.py` | Labels, volumes, meshes |
 | `segment.py` | Demo model and our trained models |
 | `ensemble.py`, `uncertainty.py` | Majority vote, disagreement, error detection scores |

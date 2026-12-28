@@ -22,8 +22,8 @@ export function Upload() {
   async function choose(file: File | undefined) {
     if (!file || step === 'reading') return
     setError('')
-    if (!/\.nii(\.gz)?$/i.test(file.name)) {
-      setError('Choose a NIfTI file, ending in .nii or .nii.gz.')
+    if (!/\.(nii|nii\.gz|zip)$/i.test(file.name)) {
+      setError('Choose a .nii or .nii.gz file, or a .zip of DICOM files.')
       return
     }
     setStep('reading')
@@ -106,7 +106,7 @@ export function Upload() {
             }}
           >
             <strong>{step === 'reading' ? 'Reading the file' : 'Drop a scan here'}</strong>
-            <span>NIfTI file, .nii or .nii.gz</span>
+            <span>NIfTI (.nii, .nii.gz) or a .zip of DICOM files</span>
             <button
               className="action quiet"
               disabled={step === 'reading'}
@@ -117,7 +117,7 @@ export function Upload() {
             <input
               ref={picker}
               type="file"
-              accept=".nii,.gz"
+              accept=".nii,.gz,.zip"
               hidden
               onChange={(event) => {
                 void choose(event.target.files?.[0])
@@ -132,11 +132,11 @@ export function Upload() {
             </div>
             <div>
               <dt>Does not work with</dt>
-              <dd>DICOM, JPG, PNG, other views, other organs</dd>
+              <dd>JPG, PNG, other views, other organs</dd>
             </div>
             <div>
               <dt>Before uploading</dt>
-              <dd>Remove names and patient details</dd>
+              <dd>Use scans you are allowed to use. DICOM names are not kept</dd>
             </div>
           </dl>
         </>
