@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Patient and dataset files, model weights and results never go into version control.
+data/
+models/
+outputs/
+*.nii
+*.nii.gz
+*.dcm
+
+web/node_modules/
+web/dist/
+
+# Keys stay out of version control.
+.env

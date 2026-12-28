@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voxtrust"
+version = "0.1.0"
+description = "Research tool for testing how reliable 3D reconstructions from MRI are. Not a diagnostic system."
+requires-python = ">=3.11"
+dependencies = ["nibabel", "numpy", "scikit-image", "scipy"]
+
+[project.optional-dependencies]
+model = ["monai==1.6.2", "nnunetv2==2.9.2", "torch"]
+viewer = ["fastapi", "uvicorn"]
+dev = ["httpx", "pytest", "ruff"]
+
+[project.scripts]
+voxtrust = "voxtrust.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
