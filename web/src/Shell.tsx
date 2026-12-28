@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 
-export type Page = 'viewer' | 'results' | 'ask'
+export type Page = 'upload' | 'viewer' | 'results' | 'ask'
 
 const PAGES: { id: Page; name: string }[] = [
+  { id: 'upload', name: 'Upload' },
   { id: 'viewer', name: 'Viewer' },
   { id: 'results', name: 'Results' },
   { id: 'ask', name: 'Ask' },

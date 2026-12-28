@@ -21,7 +21,9 @@ export function Viewer() {
     listCases()
       .then((found) => {
         setCases(found)
-        setSelected(found[0]?.id ?? '')
+        // '#viewer/<id>' opens that case
+        const wanted = window.location.hash.split('/')[1]
+        setSelected((found.find((c) => c.id === wanted) ?? found[0])?.id ?? '')
       })
       .catch((reason) => setError(`Cannot reach the VoxTrust server (${reason.message})`))
   }, [])

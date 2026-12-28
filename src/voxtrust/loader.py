@@ -45,7 +45,7 @@ def load_case(path: str | Path, frame: int | None = None, units_mm: bool = False
     path = Path(path)
     report = Report(not_checked=list(NOT_CHECKED))
 
-    header = _read_raw_header(path, report)
+    header = read_raw_header(path, report)
     if header is None:
         return LoadResult(report)
     _check_header(header, report, units_mm)
@@ -69,7 +69,7 @@ def load_case(path: str | Path, frame: int | None = None, units_mm: bool = False
     return LoadResult(report, image.__class__(data, image.affine, image.header))
 
 
-def _read_raw_header(path: Path, report: Report) -> nib.Nifti1Header | None:
+def read_raw_header(path: Path, report: Report) -> nib.Nifti1Header | None:
     name = path.name.lower()
     if not name.endswith((".nii", ".nii.gz")):
         report.refuse("format", "Only .nii and .nii.gz files are supported")

@@ -38,8 +38,8 @@ scan (.nii/.nii.gz)
 | `dataset.py`, `split.py`, `prepare.py` | Audit, patient split, training data |
 | `benchmark.py`, `analysis.py`, `results.py` | Whole test sets and summaries |
 | `evidence.py`, `assistant.py` | Fixed queries over results, and the Groq assistant |
-| `server.py` | Local web server |
-| `web/src/` | Start page, Viewer, Results, Ask |
+| `server.py`, `uploads.py` | Local web server, browser upload |
+| `web/src/` | Start page, Upload, Viewer, Results, Ask |
 | `scripts/` | Training control and made-up sample data |
 | `voxtrust-logo-kit/` | Brand files |
 
@@ -70,6 +70,9 @@ Listens on 127.0.0.1 only and rejects other host names.
 | `GET /api/cases` | Stored runs and their status |
 | `GET /api/cases/{id}` | One report |
 | `GET /api/cases/{id}/files/{name}` | Image, outline, disagreement or mesh, from a fixed list |
+| `POST /api/uploads` | Stores a scan (up to 500 MB) and returns its size |
+| `POST /api/uploads/{id}/run` | Runs the scan with the demo model, then deletes the upload |
+| `DELETE /api/uploads/{id}` | Discards an upload |
 | `GET /api/results` | Data for the Results page |
 | `POST /api/ask` | Assistant answer; JSON only, question up to 500 characters |
 

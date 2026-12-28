@@ -50,6 +50,8 @@ Exact versions: `requirements.lock.txt`.
 .venv\Scripts\voxtrust serve --port 8137          # http://127.0.0.1:8137
 ```
 
+Or open the app and use **Upload** to drop in a scan; it is processed with the public demo model.
+
 Every run ends as `accept`, `review` or `refuse`. `accept` means no check fired, not that the result
 is correct. Add `--units mm` only for files you know are in millimetres, such as M&Ms.
 

@@ -312,7 +312,7 @@ def _serve(args: argparse.Namespace) -> int:
         return 1
     files = ResultFiles(args.db, args.split, args.uncertainty)
     print(f"VoxTrust: http://127.0.0.1:{args.port}")
-    app = create_app(args.runs, web, files)
+    app = create_app(args.runs, web, files, familiar=Path("outputs/familiar.json"))
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
     return 0
 

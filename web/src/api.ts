@@ -89,3 +89,43 @@ export async function askQuestion(question: string): Promise<AskReply> {
   }
   return response.json() as Promise<AskReply>
 }
+
+export interface UploadInfo {
+  id: string
+  dimensions: number
+  slices: number
+  frames: number | null
+  units_recorded: boolean
+}
+
+export interface RunResult {
+  id: string
+  status: Status
+  findings: CaseRecord['gate']['findings']
+}
+
+async function send<T>(url: string, init: RequestInit): Promise<T> {
+  const response = await fetch(url, init)
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { detail?: unknown } | null
+    throw new Error(typeof body?.detail === 'string' ? body.detail : response.statusText)
+  }
+  return response.json() as Promise<T>
+}
+
+export const uploadScan = (file: File) =>
+  send<UploadInfo>('/api/uploads', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: file,
+  })
+
+export const discardUpload = (id: string) =>
+  void fetch(`/api/uploads/${encodeURIComponent(id)}`, { method: 'DELETE' })
+
+export const runUpload = (id: string, frame: number | null, unitsMm: boolean) =>
+  send<RunResult>(`/api/uploads/${encodeURIComponent(id)}/run`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ frame, units_mm: unitsMm }),
+  })

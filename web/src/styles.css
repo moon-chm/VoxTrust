@@ -121,3 +121,24 @@ form .primary { margin-top: 4px; }
 @keyframes reveal { from { transform: translateY(110%); } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes fade { from { opacity: 0; } }
+
+.upload .lead { margin-top: -16px; }
+.drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 230px; border: 1px dashed #666; }
+.drop.over { border-color: #fff; background: #111; }
+.drop strong { font-size: 20px; font-weight: 600; }
+.drop span, .file span { color: var(--muted); font-size: 13px; }
+.action { padding: 12px 26px; border: 1px solid #fff; background: #fff; color: #000; font: inherit; font-weight: 600; cursor: pointer; }
+.action.quiet { background: #000; color: #fff; }
+.action:disabled { opacity: 0.35; cursor: default; }
+.rows { list-style: none; padding: 0; border-top: 1px solid var(--line); font-size: 15px; }
+.rows > * { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+.rows dd { color: var(--muted); }
+.file { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; border: 1px solid var(--line); }
+.file div { display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.options { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px 48px; }
+.options > label, .model { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--muted); }
+.options input[type='number'] { width: 240px; padding: 10px 14px; border: 1px solid var(--line); background: #000; color: #fff; font: inherit; font-size: 14px; }
+.options .check { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.check input { width: 16px; height: 16px; accent-color: #fff; }
+.model span { padding: 10px 0; color: #fff; font-size: 14px; }
+.upload .hint { margin-top: 8px; }

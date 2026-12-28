@@ -1,4 +1,4 @@
-"""Local API over stored runs and results, plus the built web app. Nothing here changes files.
+"""Local API over stored runs, results and uploads, plus the built web app.
 
 Scans are patient data, so the server listens on this machine only and rejects other host names.
 """
@@ -19,8 +19,11 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from voxtrust.assistant import Transport, ask, transport_from_environment
 from voxtrust.evidence import Evidence, QueryError
+from voxtrust.pipeline import Segmenter
 from voxtrust.reconstruct import LABELS
 from voxtrust.results import page, uncertainty_rows
+from voxtrust.segment import segment
+from voxtrust.uploads import add_upload_routes
 
 CASE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
 CASE_FILES = {"image.nii.gz", "mask.nii.gz", "disagreement.nii.gz"} | {
@@ -45,10 +48,14 @@ def create_app(
     web_dir: Path | None = None,
     results: ResultFiles | None = None,
     transport: Callable[[], Transport] = transport_from_environment,
+    segmenter: Segmenter = segment,
+    familiar: Path | None = None,
 ) -> FastAPI:
     results = results or ResultFiles()
     app = FastAPI(title="VoxTrust", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
+
+    add_upload_routes(app, runs_dir, segmenter, familiar)
 
     def case_dir(case_id: str) -> Path:
         folder = runs_dir / case_id
